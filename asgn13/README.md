@@ -22,11 +22,34 @@ One GET to iNaturalist for a scientific name on a detail page, small result limi
 ## Student README questions (answer before submitting)
 
 1. Why use scientific names and `http_build_query()` instead of concatenating raw input?
+    I used scientific names because common names can be ambiguous. `http_build_query()` encodes spaces and special characters so the scientific name is sent as a single query parameter.
+
 2. What does `json_decode($body, true)` do, and why is `results` a nested array?
+
+    `json_decode($body, true)` turns the JSON response into PHP arrays, including associative arrays for JSON objects. `results` is a nested array because it contains a list of observations, and each observation can contain taxon information and a list of photos.
+
 3. Why check the photo license rather than the observation license?
+
+    An observation and its photos can have different licenses. Since my page displays a photo, I check that photo's license and only accept CC0 or CC BY. I also display the photographer's credit and link to the original photo page.
+
 4. Why use a separate API service and a cache? What is the difference between `api` and `cache` on screen?
+
+    The API service handles the request and selects a photo, so `Bird` can focus on database records and `bird.php` can focus on displaying the result. The cache stores photo metadata so opening the same bird again doesn't need another iNaturalist request. `api` means the metadata came from a fresh request, and `cache` means it came from a saved result.
+
 5. What happens when the external service fails? How did you test that without breaking login or CRUD?
 
+    If the API fails, the page shows “Photograph temporarily unavailable” while still displaying the bird's database details. Login and CRUD use the existing database and permission checks. To test the fallback, I set `BIRD_API_ENABLED=false` and refreshed a bird's View page. [Record what you saw, then set it back to true.]
+
+
 ## Test notes
+- Offline checker: All seven checks passed, including URL encoding, exact species matching, and rejection of restricted photos and untrusted URLs.
+
+- American Robin (Turdus migratorius): The detail page displayed a photo of the bird in a tree. The caption showed “no rights reserved” (CC0) and a link to the photo source and license terms. On revisit, the page showed `Photo information: cache`.
+
+- Blue Jay (Cyanocitta cristata): The detail page displayed a photo of scattered feathers from a Blue Jay observation. The photo was credited to Joshua Johnson under CC BY, with a link to the photo source and license terms. The page showed `Photo information: api`.
+
+- Bird update: I signed in with my test account, opened a bird’s Update page, and successfully saved a change.
+
+- Member test: I signed in with my test account and successfully updated a bird. Opening the Manage Members page directly returned HTTP 403 Forbidden.
 
 Record two bird scientific names tested, results/attribution, cache refresh result, fallback result, visitor/member/admin tests, and local + deployed URLs. If live requests are blocked on your host, document the error and show your instructor the offline fixture checks and local live attempt.
